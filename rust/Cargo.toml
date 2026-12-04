@@ -1,0 +1,16 @@
+# filepath: rust/Cargo.toml
+[package]
+name = "onemusic_rust"
+version = "1.0.0"
+edition = "2021"
+
+[lib]
+name = "onemusic_rust"
+crate-type = ["cdylib"]
+
+[dependencies]
+jni = "0.21"
+rusqlite = { version = "0.31", features = ["bundled"] }
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+lazy_static = "1.4"

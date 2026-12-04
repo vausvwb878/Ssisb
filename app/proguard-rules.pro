@@ -1,10 +1,5 @@
--keepattributes Signature
--keepattributes Exceptions
--keep class com.squareup.okhttp.** { *; }
--keep interface com.squareup.okhttp.** { *; }
--keep class com.squareup.retrofit2.** { *; }
--keep class com.google.gson.** { *; }
--keep class androidx.room.** { *; }
--keep class androidx.hilt.** { *; }
--keep class androidx.compose.** { *; }
--keep class com.aikeychat.app.domain.model.** { *; }
+# filepath: app/proguard-rules.pro
+-keep class com.onemusic.app.model.** { *; }
+-keep class com.onemusic.app.rust.RustBridge { *; }
+-keepnames class kotlinx.coroutines.** { *; }
+-dontwarn androidx.media3.**

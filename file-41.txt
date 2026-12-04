@@ -1,0 +1,5 @@
+File `.so` akan disalin ke `app/src/main/jniLibs/<abi>/libonemusic_rust.so`.
+
+## Build APK
+Buka proyek di Android Studio lalu pilih **Build > Build Bundle(s) / APK(s) > Build APK(s)**.  
+ATAU via terminal:

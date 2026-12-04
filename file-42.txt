@@ -1,0 +1,13 @@
+
+## Dependensi Utama
+- [InnerTubex](https://github.com/MetrolistGroup/innertubex) via JitPack (`v0.11.9`)
+- Media3 ExoPlayer + Session `1.3.1`
+- Hilt `2.51.1`
+- Jetpack Compose BOM `2024.06.00`
+- Coil `2.6.0`
+- rusqlite + jni (Rust)
+
+## Keamanan
+- Token sesi disimpan dalam `EncryptedSharedPreferences`.
+- URL stream dan data sesi login **tidak pernah dicatat ke log**.
+</markdown>

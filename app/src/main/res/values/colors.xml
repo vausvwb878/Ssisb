@@ -1,5 +1,7 @@
+<!-- filepath: app/src/main/res/values/colors.xml -->
 <resources>
-    <color name="primary">#6750A4</color>
-    <color name="surface">#FFFBFE</color>
-    <color name="background">#FFFBFE</color>
+    <color name="primary">#669DF6</color>
+    <color name="secondary">#CC48C4</color>
+    <color name="background">#FFFFFF</color>
+    <color name="surface">#FFFFFF</color>
 </resources>
