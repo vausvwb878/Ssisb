@@ -14,8 +14,6 @@ import com.aikeychat.app.data.local.entity.MessageEntity
 import com.aikeychat.app.data.local.entity.ModelEntity
 import com.aikeychat.app.data.local.entity.ProviderEntity
 import com.aikeychat.app.data.local.typeconverters.TypeConverters
-import androidx.room.migration.Migration
-import androidx.sqlite.db.SupportSQLiteDatabase
 
 @Database(
     entities = [ProviderEntity::class, ModelEntity::class, ChatSessionEntity::class, MessageEntity::class],

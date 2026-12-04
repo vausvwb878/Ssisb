@@ -5,7 +5,6 @@ import com.aikeychat.app.data.local.entity.ProviderEntity
 import com.aikeychat.app.data.security.EncryptedPrefs
 import com.aikeychat.app.domain.model.Provider
 import com.aikeychat.app.domain.model.ProviderType
-import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
@@ -25,7 +24,7 @@ class ProviderRepository(
 
     suspend fun save(provider: Provider) {
         withContext(Dispatchers.IO) {
-            val key = provider.apiKey?.let {
+            val keyRef = provider.apiKey?.let {
                 encryptedPrefs.putString("provider_key_${provider.id}", it)
                 "encrypted://provider_key_${provider.id}"
             } ?: null
@@ -33,7 +32,7 @@ class ProviderRepository(
                 id = provider.id,
                 name = provider.name,
                 baseUrl = provider.baseUrl,
-                apiKeyEncrypted = key,
+                apiKeyEncrypted = keyRef,
                 customHeaders = provider.customHeaders.entries.joinToString(",") { "${it.key}=${it.value}" },
                 type = provider.type.name,
                 createdAt = provider.createdAt
@@ -60,7 +59,7 @@ class ProviderRepository(
             id = e.id,
             name = e.name,
             baseUrl = e.baseUrl,
-            apiKey = null, // key diambil terpisah via getDecryptedApiKey
+            apiKey = null,
             customHeaders = e.customHeaders?.split(",")?.associate { it.split("=", limit = 2) } ?: emptyMap(),
             type = ProviderType.valueOf(e.type),
             createdAt = e.createdAt

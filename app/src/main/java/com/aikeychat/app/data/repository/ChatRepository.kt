@@ -86,19 +86,21 @@ class ChatRepository(
                     else -> buildOpenAI(request, gson)
                 }
 
+                val endpoint = when (providerType) {
+                    "ANTHROPIC" -> "/v1/messages"
+                    "GEMINI" -> "/v1beta/models/${request.model}:streamGenerateContent?key=${apiKey ?: ""}"
+                    else -> "/v1/chat/completions"
+                }
+
                 val httpRequest = Request.Builder()
-                    .url("$baseUrl${when (providerType) {
-                        "ANTHROPIC" -> "/v1/messages"
-                        "GEMINI" -> "/v1beta/models/${request.model}:streamGenerateContent?key=${apiKey ?: ""}"
-                        else -> "/v1/chat/completions"
-                    }}")
+                    .url("$baseUrl$endpoint")
                     .post(RequestBody.create(jsonBody, MediaType.parse("application/json; charset=utf-8")))
                     .apply {
                         addHeader("Content-Type", "application/json")
                         if (apiKey != null) {
                             when (providerType) {
                                 "ANTHROPIC" -> addHeader("x-api-key", apiKey)
-                                "GEMINI" -> {} // key di URL
+                                "GEMINI" -> {}
                                 else -> addHeader("Authorization", "Bearer $apiKey")
                             }
                         }

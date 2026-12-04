@@ -12,7 +12,6 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.isActive
 import javax.inject.Inject
 
 class ChatViewModel @Inject constructor(
@@ -73,7 +72,6 @@ class ChatViewModel @Inject constructor(
                     streamError = when {
                         e.message?.contains("401") == true -> "Unauthorized (401)"
                         e.message?.contains("429") == true -> "Rate Limited (429)"
-                        e.message?.contains("Timeout") == true -> "Timeout"
                         else -> e.message ?: "Terjadi kesalahan"
                     }
                 )

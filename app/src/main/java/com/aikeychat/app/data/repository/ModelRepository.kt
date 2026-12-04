@@ -5,9 +5,12 @@ import com.aikeychat.app.data.local.entity.ModelEntity
 import com.aikeychat.app.data.remote.ApiService
 import com.aikeychat.app.data.remote.dto.ModelListResponse
 import com.aikeychat.app.domain.model.Model
-import kotlinx.coroutines.CoroutineDispatcher
+import com.google.gson.GsonBuilder
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import okhttp3.OkHttpClient
+import retrofit2.Retrofit
+import retrofit2.converter.gson.GsonConverterFactory
 
 class ModelRepository(
     private val dao: ModelDao,
@@ -16,28 +19,24 @@ class ModelRepository(
     suspend fun loadFromProvider(providerId: String, baseUrl: String, authHeader: String?) {
         withContext(Dispatchers.IO) {
             dao.deleteByProvider(providerId)
-            try {
-                val builder = retrofit2.Retrofit.Builder()
-                    .baseUrl(baseUrl)
-                    .addConverterFactory(com.google.gson.GsonConverterFactory.create())
-                    .client(okhttp3.OkHttpClient())
-                val service = builder.build().create(ApiService::class.java)
-                val response: ModelListResponse = service.listModels(authHeader, emptyMap())
-                val models = response.data.mapIndexed { index, dto ->
-                    ModelEntity(
-                        id = "$providerId|${dto.id}",
-                        providerId = providerId,
-                        modelId = dto.id,
-                        isFavorite = false,
-                        isFree = false,
-                        contextWindow = null
-                    )
-                }
-                dao.insertAll(models)
-            } catch (e: Exception) {
-                // error ditangani di ViewModel
-                throw e
+            val retrofit = Retrofit.Builder()
+                .baseUrl(baseUrl)
+                .addConverterFactory(GsonConverterFactory.create(GsonBuilder().setLenient().create()))
+                .client(OkHttpClient())
+                .build()
+            val service = retrofit.create(ApiService::class.java)
+            val response: ModelListResponse = service.listModels(authHeader, emptyMap())
+            val models = response.data.mapIndexed { index, dto ->
+                ModelEntity(
+                    id = "$providerId|${dto.id}",
+                    providerId = providerId,
+                    modelId = dto.id,
+                    isFavorite = false,
+                    isFree = false,
+                    contextWindow = null
+                )
             }
+            dao.insertAll(models)
         }
     }
 
@@ -65,7 +64,7 @@ class ModelRepository(
             providerId = e.providerId,
             modelId = e.modelId,
             isFavorite = e.isFavorite,
-            isFree = e.isFree ?: false,
+            isFree = e.isFree,
             contextWindow = e.contextWindow
         )
 }

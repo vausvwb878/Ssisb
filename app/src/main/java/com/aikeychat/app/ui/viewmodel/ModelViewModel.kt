@@ -31,7 +31,6 @@ class ModelViewModel @Inject constructor(
                     error = when {
                         e.message?.contains("401") == true -> "Unauthorized (401)"
                         e.message?.contains("429") == true -> "Rate Limited (429)"
-                        e.message?.contains("Timeout") == true || e is java.net.SocketTimeoutException -> "Timeout"
                         else -> e.message ?: "Gagal memuat model"
                     }
                 )

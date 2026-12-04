@@ -4,8 +4,6 @@ import com.aikeychat.app.data.remote.dto.ModelListResponse
 import retrofit2.http.GET
 import retrofit2.http.Header
 import retrofit2.http.HeaderMap
-import retrofit2.http.Path
-import retrofit2.http.QueryMap
 import kotlin.coroutines.suspendFunction
 
 interface ApiService {

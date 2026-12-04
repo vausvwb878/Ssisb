@@ -1,9 +1,7 @@
 package com.aikeychat.app.di
 
-import android.content.Context
-import com.aikeychat.app.data.security.EncryptedPrefs
-import com.aikeychat.app.data.remote.ChatStreamClient
 import com.aikeychat.app.data.remote.ApiService
+import com.aikeychat.app.data.remote.ChatStreamClient
 import com.aikeychat.app.data.repository.ChatRepository
 import com.aikeychat.app.data.repository.ModelRepository
 import com.aikeychat.app.data.repository.ProviderRepository
@@ -12,7 +10,6 @@ import com.google.gson.GsonBuilder
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
-import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
 import okhttp3.OkHttpClient
 import okhttp3.logging.HttpLoggingInterceptor
@@ -30,6 +27,11 @@ object AppModule {
 
     @Provides
     @Singleton
+    fun provideLoggingInterceptor(): HttpLoggingInterceptor =
+        HttpLoggingInterceptor().setLevel(HttpLoggingInterceptor.Level.BODY)
+
+    @Provides
+    @Singleton
     fun provideOkHttpClient(logging: HttpLoggingInterceptor): OkHttpClient =
         OkHttpClient.Builder()
             .addInterceptor(logging)
@@ -37,12 +39,7 @@ object AppModule {
 
     @Provides
     @Singleton
-    fun provideLoggingInterceptor(): HttpLoggingInterceptor =
-        HttpLoggingInterceptor().setLevel(HttpLoggingInterceptor.Level.BODY)
-
-    @Provides
-    @Singleton
-    fun provideRetrofit(gson: Gson, client: OkHttpClient): Retrofit.Builder =
+    fun provideRetrofitBuilder(gson: Gson, client: OkHttpClient): Retrofit.Builder =
         Retrofit.Builder()
             .addConverterFactory(GsonConverterFactory.create(gson))
             .client(client)
@@ -61,7 +58,7 @@ object AppModule {
     @Singleton
     fun provideProviderRepository(
         dao: com.aikeychat.app.data.local.dao.ProviderDao,
-        encryptedPrefs: EncryptedPrefs
+        encryptedPrefs: com.aikeychat.app.data.security.EncryptedPrefs
     ): ProviderRepository = ProviderRepository(dao, encryptedPrefs)
 
     @Provides
@@ -74,9 +71,9 @@ object AppModule {
     @Provides
     @Singleton
     fun provideChatRepository(
-        dao: com.aikeychat.app.data.local.dao.MessageDao,
+        messageDao: com.aikeychat.app.data.local.dao.MessageDao,
         sessionDao: com.aikeychat.app.data.local.dao.ChatSessionDao,
         streamClient: ChatStreamClient,
         builder: Retrofit.Builder
-    ): ChatRepository = ChatRepository(dao, sessionDao, streamClient, builder)
+    ): ChatRepository = ChatRepository(messageDao, sessionDao, streamClient, builder)
 }

@@ -1,4 +1,0 @@
-APK berada di: `app/build/outputs/apk/release/app-release.apk`  
-(untuk release sebenarnya, konfigurasikan `signingConfig` di `app/build.gradle.kts` dengan keystore milik Anda).
-
-**4. Instal langsung ke perangkat**

@@ -1,4 +1,0 @@
-
----
-
-<kilo_build_apk name="AI Key Chat" />

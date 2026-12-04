@@ -4,7 +4,6 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.aikeychat.app.data.repository.ProviderRepository
 import com.aikeychat.app.domain.model.Provider
-import com.aikeychat.app.domain.model.ProviderType
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -57,10 +56,9 @@ class ProviderViewModel @Inject constructor(
             _uiState.value = _uiState.value.copy(testingId = provider.id, testResult = null)
             try {
                 val key = repository.getDecryptedApiKey(provider.id)
-                // sederhana: cek apakah key ada dan base URL tidak kosong
                 if (provider.baseUrl.isBlank()) throw Exception("Base URL kosong")
                 if (provider.type != ProviderType.CUSTOM && key.isNullOrBlank()) throw Exception("API Key kosong")
-                _uiState.value = _uiState.value.copy(testResult = "Koneksi berhasil (konfigurasi valid)")
+                _uiState.value = _uiState.value.copy(testResult = "Konfigurasi valid")
             } catch (e: Exception) {
                 _uiState.value = _uiState.value.copy(testResult = "Gagal: ${e.message}")
             } finally {
