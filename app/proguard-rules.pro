@@ -7,3 +7,4 @@
 -keep class androidx.room.** { *; }
 -keep class androidx.hilt.** { *; }
 -keep class androidx.compose.** { *; }
+-keep class com.aikeychat.app.domain.model.** { *; }

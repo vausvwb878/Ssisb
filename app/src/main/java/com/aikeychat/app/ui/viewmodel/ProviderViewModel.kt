@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.aikeychat.app.data.repository.ProviderRepository
 import com.aikeychat.app.domain.model.Provider
+import com.aikeychat.app.domain.model.ProviderType
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow

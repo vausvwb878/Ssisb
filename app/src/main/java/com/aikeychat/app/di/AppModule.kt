@@ -1,10 +1,16 @@
 package com.aikeychat.app.di
 
+import com.aikeychat.app.data.local.AppDatabase
+import com.aikeychat.app.data.local.dao.ChatSessionDao
+import com.aikeychat.app.data.local.dao.MessageDao
+import com.aikeychat.app.data.local.dao.ModelDao
+import com.aikeychat.app.data.local.dao.ProviderDao
 import com.aikeychat.app.data.remote.ApiService
 import com.aikeychat.app.data.remote.ChatStreamClient
 import com.aikeychat.app.data.repository.ChatRepository
 import com.aikeychat.app.data.repository.ModelRepository
 import com.aikeychat.app.data.repository.ProviderRepository
+import com.aikeychat.app.data.security.EncryptedPrefs
 import com.google.gson.Gson
 import com.google.gson.GsonBuilder
 import dagger.Module
@@ -57,22 +63,22 @@ object AppModule {
     @Provides
     @Singleton
     fun provideProviderRepository(
-        dao: com.aikeychat.app.data.local.dao.ProviderDao,
-        encryptedPrefs: com.aikeychat.app.data.security.EncryptedPrefs
+        dao: ProviderDao,
+        encryptedPrefs: EncryptedPrefs
     ): ProviderRepository = ProviderRepository(dao, encryptedPrefs)
 
     @Provides
     @Singleton
     fun provideModelRepository(
-        dao: com.aikeychat.app.data.local.dao.ModelDao,
+        dao: ModelDao,
         apiService: ApiService
     ): ModelRepository = ModelRepository(dao, apiService)
 
     @Provides
     @Singleton
     fun provideChatRepository(
-        messageDao: com.aikeychat.app.data.local.dao.MessageDao,
-        sessionDao: com.aikeychat.app.data.local.dao.ChatSessionDao,
+        messageDao: MessageDao,
+        sessionDao: ChatSessionDao,
         streamClient: ChatStreamClient,
         builder: Retrofit.Builder
     ): ChatRepository = ChatRepository(messageDao, sessionDao, streamClient, builder)
