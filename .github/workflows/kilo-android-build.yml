@@ -1,0 +1,40 @@
+name: Kilo Android APK Build
+on:
+  workflow_dispatch:
+    inputs:
+      build_id:
+        description: 'Kilo Build ID'
+        required: false
+        default: 'manual'
+jobs:
+  build-apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+      - uses: android-actions/setup-android@v3
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.7'
+      - name: Accept Android SDK Licenses & Build Debug APK
+        run: |
+          yes | sdkmanager --licenses > /dev/null 2>&1 || true
+          if [ -f "./gradlew" ]; then
+            chmod +x ./gradlew
+            ./gradlew assembleDebug --no-daemon
+          else
+            gradle assembleDebug --no-daemon
+          fi
+      - name: Collect APK
+        run: |
+          mkdir -p apk_out
+          find . -path "./apk_out" -prune -o -name "*.apk" -type f -exec cp {} apk_out/ \;
+          ls -lh apk_out
+      - uses: actions/upload-artifact@v4
+        with:
+          name: app-debug-apk
+          path: apk_out/*.apk
+          if-no-files-found: error
