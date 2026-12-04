@@ -1,0 +1,3 @@
+APK berada di: `app/build/outputs/apk/debug/app-debug.apk`
+
+**3. Build Release APK**

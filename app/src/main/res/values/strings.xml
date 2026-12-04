@@ -1,0 +1,33 @@
+<resources>
+    <string name="app_name">AI Key Chat</string>
+    <string name="provider">Provider</string>
+    <string name="model">Model</string>
+    <string name="chat">Chat</string>
+    <string name="settings">Pengaturan</string>
+    <string name="add_provider">Tambah Provider</string>
+    <string name="edit_provider">Edit Provider</string>
+    <string name="save">Simpan</string>
+    <string name="delete">Hapus</string>
+    <string name="test_connection">Tes Koneksi</string>
+    <string name="load_models">Muat Model</string>
+    <string name="add_model_manual">Tambah Model Manual</string>
+    <string name="api_key">API Key</string>
+    <string name="base_url">Base URL</string>
+    <string name="custom_header">Header Kustom</string>
+    <string name="system_prompt">System Prompt</string>
+    <string name="temperature">Temperature</string>
+    <string name="max_tokens">Max Tokens</string>
+    <string name="send">Kirim</string>
+    <string name="stop">Stop</string>
+    <string name="regenerate">Buat Ulang</string>
+    <string name="copy">Salin</string>
+    <string name="connected">Terhubung</string>
+    <string name="error">Error</string>
+    <string name="offline">Offline</string>
+    <string name="unauthorized">Unauthorized (401)</string>
+    <string name="rate_limited">Rate Limited (429)</string>
+    <string name="timeout">Timeout</string>
+    <string name="theme_light">Terang</string>
+    <string name="theme_dark">Gelap</string>
+    <string name="theme_system">Ikuti Sistem</string>
+</resources>
