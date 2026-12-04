@@ -30,10 +30,38 @@ jobs:
           ndk-version: r27b
           build-tools-version: 34.0.0
 
+      - name: Set up Rust
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-linux-android,armv7-linux-androideabi
+
+      - name: Cache Rust dependencies
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/bin
+            ~/.cargo/registry/index
+            ~/.cargo/registry/cache
+            ~/.cargo/git/db
+            rust-engine/target
+          key: ${{ runner.os }}-cargo-${{ hashFiles('rust-engine/Cargo.toml') }}
+
       - name: Create debug keystore
         run: |
           chmod +x scripts/create_debug_keystore.sh
           ./scripts/create_debug_keystore.sh
+
+      - name: Download fonts
+        run: |
+          chmod +x scripts/download_fonts.sh
+          ./scripts/download_fonts.sh
+
+      - name: Build native libraries
+        run: |
+          chmod +x scripts/build-rust.sh
+          ./scripts/build-rust.sh
+        env:
+          ANDROID_NDK_HOME: ${{ env.ANDROID_NDK_HOME }}
 
       - name: Grant execute permission for gradlew
         run: chmod +x gradlew

@@ -1,0 +1,2 @@
+# Placeholder - In actual build, download from Google Fonts
+# wget -O app/src/main/res/raw/space_grotesk_regular.ttf "https://github.com/google/fonts/raw/main/ofl/spacegrotesk/SpaceGrotesk%5Bwght%5D.ttf"
