@@ -1,26 +1,18 @@
-// filepath: settings.gradle.kts
 pluginManagement {
     repositories {
         google()
         mavenCentral()
-        gradlePluginPortal()
         maven("https://jitpack.io")
+        gradlePluginPortal()
     }
 }
-
 dependencyResolutionManagement {
     repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
     repositories {
         google()
         mavenCentral()
-        maven("https://jitpack.io") {
-            content {
-                includeGroup("com.github.MetrolistGroup")
-                includeGroup("com.github.quackjs")
-            }
-        }
+        maven("https://jitpack.io")
     }
 }
-
 rootProject.name = "OneMusic"
 include(":app")

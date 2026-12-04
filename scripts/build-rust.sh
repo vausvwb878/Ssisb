@@ -1,19 +1,16 @@
-# filepath: scripts/build-rust.sh
 #!/usr/bin/env bash
 set -euo pipefail
 
-cd "$(dirname "$0")/.."
+echo "Building Rust native libraries for Android..."
 
-if ! command -v cargo-ndk &> /dev/null; then
-    echo "Installing cargo-ndk..."
-    cargo install cargo-ndk
-fi
+cargo ndk -t arm64-v8a -t armeabi-v7a build --release
 
-TARGETS=(aarch64-linux-android armv7-linux-androideabi)
+ANDROID_LIB_DIR="app/src/main/jniLibs"
+rm -rf "$ANDROID_LIB_DIR"
+mkdir -p "$ANDROID_LIB_DIR/arm64-v8a"
+mkdir -p "$ANDROID_LIB_DIR/armeabi-v7a"
 
-for TARGET in "${TARGETS[@]}"; do
-    echo "Building Rust library for $TARGET..."
-    cargo ndk -t "$TARGET" -o ../app/src/main/jniLibs build --release
-done
+cp "target/aarch64-linux-android/release/libonemusic_rust.so" "$ANDROID_LIB_DIR/arm64-v8a/"
+cp "target/armv7-linux-androideabi/release/libonemusic_rust.so" "$ANDROID_LIB_DIR/armeabi-v7a/"
 
-echo "Rust build complete. .so files are in app/src/main/jniLibs/"
+echo "Native libraries copied to $ANDROID_LIB_DIR"

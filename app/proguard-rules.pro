@@ -1,5 +1,11 @@
-# filepath: app/proguard-rules.pro
--keep class com.onemusic.app.model.** { *; }
--keep class com.onemusic.app.rust.RustBridge { *; }
+# Add project specific ProGuard rules here.
+-keep class com.onemusic.app.** { *; }
+-keep class com.metrolistgroup.innertubex.** { *; }
+-keep class androidx.media3.** { *; }
 -keepnames class kotlinx.coroutines.** { *; }
--dontwarn androidx.media3.**
+-dontwarn kotlinx.coroutines.**
+-dontwarn com.metrolistgroup.innertubex.**
+-keep class kotlinx.serialization.** { *; }
+-keep class org.jetbrains.kotlinx.** { *; }
+-keep class android.security.keystore.** { *; }
+-keep class androidx.security.crypto.** { *; }

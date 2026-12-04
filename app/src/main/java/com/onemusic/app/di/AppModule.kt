@@ -1,24 +1,19 @@
-// filepath: app/src/main/java/com/onemusic/app/di/AppModule.kt
 package com.onemusic.app.di
 
 import android.content.Context
-import androidx.media3.common.MediaItem
-import androidx.media3.exoplayer.ExoPlayer
-import com.github.metrolistgroup.innertubex.InnerTube
-import com.github.metrolistgroup.innertubex.http.HttpClient
-import com.github.metrolistgroup.innertubex.http.okhttp.OkHttpHttpClient
-import com.onemusic.app.network.ClientFallbackStrategy
-import com.onemusic.app.network.InnerTubeLogger
-import com.onemusic.app.network.TokenProvider
-import com.onemusic.app.repository.MusicRepository
-import com.onemusic.app.repository.MusicRepositoryImpl
-import com.onemusic.app.rust.RustBridge
+import androidx.security.crypto.EncryptedSharedPreferences
+import androidx.security.crypto.MasterKeys
+import com.onemusic.app.data.local.RustDatabase
+import com.onemusic.app.data.remote.InnerTubeClient
+import com.onemusic.app.domain.repository.MusicRepository
+import com.onemusic.app.domain.repository.MusicRepositoryImpl
+import com.onemusic.app.domain.repository.PlaylistRepository
+import com.onemusic.app.domain.repository.PlaylistRepositoryImpl
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
 import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
-import okhttp3.OkHttpClient
 import javax.inject.Singleton
 
 @Module
@@ -27,55 +22,42 @@ object AppModule {
 
     @Provides
     @Singleton
-    fun provideOkHttpClient(): OkHttpClient = OkHttpClient.Builder().build()
+    fun provideContext(@ApplicationContext context: Context): Context = context
 
     @Provides
     @Singleton
-    fun provideHttpClient(okHttp: OkHttpClient): HttpClient = OkHttpHttpClient(okHttp)
-
-    @Provides
-    @Singleton
-    fun provideTokenProvider(): TokenProvider = TokenProviderImpl()
-
-    @Provides
-    @Singleton
-    fun provideLogger(): InnerTubeLogger = InnerTubeLoggerImpl()
-
-    @Provides
-    @Singleton
-    fun provideFallbackStrategy(): ClientFallbackStrategy = ClientFallbackStrategyImpl()
-
-    @Provides
-    @Singleton
-    fun provideInnerTube(
-        @ApplicationContext context: Context,
-        httpClient: HttpClient,
-        tokenProvider: TokenProvider,
-        logger: InnerTubeLogger,
-        fallback: ClientFallbackStrategy
-    ): InnerTube {
-        return InnerTube.Builder(context)
-            .httpClient(httpClient)
-            .tokenProvider(tokenProvider)
-            .logger(logger)
-            .clientFallbackStrategy(fallback)
-            .build()
+    fun provideEncryptedPrefs(@ApplicationContext context: Context): androidx.security.crypto.EncryptedSharedPreferences {
+        val masterKeyAlias = MasterKeys.getOrCreate(MasterKeys.AES256_GCM_SPEC)
+        return EncryptedSharedPreferences.create(
+            "onemusic_secure_prefs",
+            masterKeyAlias,
+            context,
+            EncryptedSharedPreferences.PrefKeyEncryptionScheme.AES256_SIV,
+            EncryptedSharedPreferences.PrefValueEncryptionScheme.AES256_GCM
+        )
     }
 
     @Provides
     @Singleton
-    fun provideExoPlayer(@ApplicationContext context: Context): ExoPlayer {
-        return ExoPlayer.Builder(context).build()
+    fun provideRustDatabase(@ApplicationContext context: Context): RustDatabase {
+        return RustDatabase(context)
     }
 
     @Provides
     @Singleton
     fun provideMusicRepository(
-        innerTube: InnerTube,
-        player: ExoPlayer
-    ): MusicRepository = MusicRepositoryImpl(innerTube, player)
+        innerTube: InnerTubeClient,
+        rustDb: RustDatabase,
+        prefs: androidx.security.crypto.EncryptedSharedPreferences
+    ): MusicRepository {
+        return MusicRepositoryImpl(innerTube, rustDb, prefs)
+    }
 
     @Provides
     @Singleton
-    fun provideRustBridge(): RustBridge = RustBridge
+    fun providePlaylistRepository(
+        rustDb: RustDatabase
+    ): PlaylistRepository {
+        return PlaylistRepositoryImpl(rustDb)
+    }
 }
