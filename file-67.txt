@@ -1,0 +1,8 @@
+Output: `app/build/outputs/apk/release/app-release.apk`
+
+> Note: Signing config is set to `signingConfigs.debug` in `app/build.gradle.kts`. For production release, configure a proper signing config in `~/.gradle/gradle.properties` or update `app/build.gradle.kts`.
+
+## CI Build (GitHub Actions)
+Push to `main` branch triggers `.github/workflows/android.yml` which builds the debug APK and uploads it as an artifact.
+
+## Project Structure

@@ -1,0 +1,14 @@
+
+## Key Libraries
+- Jetpack Compose Material 3
+- Hilt (Dependency Injection)
+- Retrofit + OkHttp (REST & SSE streaming)
+- Room (Local Database)
+- DataStore Preferences (Settings)
+- EncryptedSharedPreferences (API Key storage)
+- Gson (JSON parsing)
+
+## Security Notes
+- API keys are stored in EncryptedSharedPreferences backed by Android Keystore.
+- No API keys are hardcoded or logged.
+- All network calls require user-provided API keys per provider.
