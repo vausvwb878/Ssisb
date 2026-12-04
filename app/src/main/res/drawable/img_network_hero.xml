@@ -5,26 +5,26 @@
     android:viewportWidth="720"
     android:viewportHeight="360">
     <path
-        android:fillColor="#0A1A14"
+        android:fillColor="@color/dark_background"
         android:pathData="M0,0h720v360h-720z" />
     <path
-        android:fillColor="#10B981"
+        android:fillColor="@color/emerald_primary"
         android:pathData="M120,180c0,-60 80,-100 180,-100s180,40 180,100 -80,100 -180,100 -180,-40 -180,-100z"
         android:strokeWidth="2"
-        android:strokeColor="#047857" />
+        android:strokeColor="@color/emerald_deep" />
     <path
-        android:fillColor="#14B8A6"
+        android:fillColor="@color/teal_secondary"
         android:pathData="M400,180c0,-50 60,-80 140,-80s140,30 140,80 -60,80 -140,80 -140,-30 -140,-80z"
         android:strokeWidth="1.5"
-        android:strokeColor="#018786" />
+        android:strokeColor="@color/teal_container_dark" />
     <path
-        android:fillColor="#F59E0B"
+        android:fillColor="@color/amber_tertiary"
         android:pathData="M580,60c0,-20 30,-35 60,-35s60,15 60,35 -30,35 -60,35 -60,-15 -60,-35z"
         android:strokeWidth="1"
-        android:strokeColor="#D97706" />
+        android:strokeColor="@color/amber_container_dark" />
     <path
-        android:fillColor="#10B981"
+        android:fillColor="@color/emerald_primary"
         android:pathData="M600,300c0,-15 20,-25 40,-25s40,10 40,25 -20,25 -40,25 -40,-10 -40,-25z"
         android:strokeWidth="1"
-        android:strokeColor="#047857" />
+        android:strokeColor="@color/emerald_deep" />
 </vector>

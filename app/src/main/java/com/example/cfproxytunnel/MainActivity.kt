@@ -1,4 +1,4 @@
-package com.example
+package com.example.cfproxytunnel
 
 import android.Manifest
 import android.app.Activity
@@ -31,10 +31,12 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -43,15 +45,15 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
-import com.example.database.LogCategory
-import com.example.ui.TunnelViewModel
-import com.example.ui.navigation.TopDestination
-import com.example.ui.screens.ConfigScreen
-import com.example.ui.screens.HomeScreen
-import com.example.ui.screens.LogsScreen
-import com.example.ui.screens.ServersScreen
-import com.example.ui.screens.SettingsScreen
-import com.example.ui.theme.CfProxyTunnelTheme
+import com.example.cfproxytunnel.database.LogCategory
+import com.example.cfproxytunnel.ui.TunnelViewModel
+import com.example.cfproxytunnel.ui.navigation.TopDestination
+import com.example.cfproxytunnel.ui.screens.ConfigScreen
+import com.example.cfproxytunnel.ui.screens.HomeScreen
+import com.example.cfproxytunnel.ui.screens.LogsScreen
+import com.example.cfproxytunnel.ui.screens.ServersScreen
+import com.example.cfproxytunnel.ui.screens.SettingsScreen
+import com.example.cfproxytunnel.ui.theme.CfProxyTunnelTheme
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
