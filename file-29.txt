@@ -1,0 +1,6 @@
+
+---
+
+## 7. Android Manifest
+
+### `app/src/main/AndroidManifest.xml`

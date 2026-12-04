@@ -1,0 +1,204 @@
+// filepath: rust/src/onemusic.udl
+module onemusic {
+
+    // --- Enums ---
+    enum DownloadStatus { None, Queued, Downloading, Paused, Completed, Failed }
+    enum LyricsSource { LrcFile, YouTubeMusic, Genius, None }
+    enum SuggestionType { Query, Artist, Album, Playlist, Song }
+
+    // --- Records / Structs ---
+    record Song {
+        string id;
+        string title;
+        string artist;
+        string? album;
+        string artwork_url;
+        i64 duration_ms;
+        boolean is_explicit;
+        string video_id;
+        string? browse_id;
+        i32? year;
+        i32? track_number;
+        boolean is_favorite;
+        string? local_path;
+        DownloadStatus download_status;
+    }
+
+    record Playlist {
+        string id;
+        string title;
+        string? description;
+        string artwork_url;
+        i32 song_count;
+        string owner;
+        boolean is_local;
+        list<Song> songs;
+    }
+
+    record Artist {
+        string id;
+        string name;
+        string? artwork_url;
+        i64? subscriber_count;
+    }
+
+    record Album {
+        string id;
+        string title;
+        string artist;
+        string artwork_url;
+        i32 year;
+        i32 song_count;
+        list<Song> songs;
+    }
+
+    record LyricLine {
+        i64 start_time_ms;
+        i64 end_time_ms;
+        string text;
+        string? translation;
+    }
+
+    record Lyrics {
+        LyricsSource source;
+        list<LyricLine> lines;
+        boolean is_synced;
+    }
+
+    record DownloadTask {
+        string id;
+        string song_id;
+        string title;
+        string artist;
+        string artwork_url;
+        f32 progress;
+        DownloadStatus status;
+        i64 downloaded_bytes;
+        i64 total_bytes;
+        string? local_path;
+        string quality;
+    }
+
+    record EqualizerPreset {
+        string name;
+        list<f32> bands; // Gains in dB
+        boolean is_system;
+    }
+
+    record SearchSuggestion {
+        string text;
+        SuggestionType type;
+    }
+
+    record HomeSectionCarousel {
+        string title;
+        list<Song> items;
+        string? subtitle;
+    }
+    record HomeSectionGrid {
+        string title;
+        list<Song> items;
+        string? see_all_action;
+    }
+    // Union for Home Sections
+    union HomeSection { HomeSectionCarousel, HomeSectionGrid }
+
+    // --- Errors ---
+    error RustError {
+        DatabaseError(string),
+        IoError(string),
+        NetworkError(string),
+        ParseError(string),
+        NotFound(string),
+        PermissionDenied,
+        Internal(string),
+    }
+
+    // --- Interfaces ---
+
+    interface DatabaseManager {
+        // Init
+        constructor(config: DatabaseConfig);
+        init() -> Result<(), RustError>;
+
+        // Library
+        get_library_songs() -> Result<list<Song>, RustError>;
+        get_favorites() -> Result<list<Song>, RustError>;
+        get_history(limit: i32) -> Result<list<Song>, RustError>;
+        add_history(song: Song) -> Result<(), RustError>;
+        toggle_favorite(song_id: string, is_favorite: boolean) -> Result<(), RustError>;
+        get_song_by_id(id: string) -> Result<Song?, RustError>;
+        upsert_song(song: Song) -> Result<(), RustError>;
+        fuzzy_search_library(query: string, limit: i32) -> Result<list<Song>, RustError>;
+
+        // Playlists
+        get_playlists() -> Result<list<Playlist>, RustError>;
+        create_playlist(name: string) -> Result<Playlist, RustError>;
+        add_song_to_playlist(playlist_id: string, song: Song) -> Result<(), RustError>;
+        remove_song_from_playlist(playlist_id: string, song_id: string) -> Result<(), RustError>;
+        delete_playlist(playlist_id: string) -> Result<(), RustError>;
+        get_playlist_songs(playlist_id: string) -> Result<list<Song>, RustError>;
+
+        // Downloads
+        get_downloads() -> Result<list<DownloadTask>, RustError>;
+        get_download_task(id: string) -> Result<DownloadTask?, RustError>;
+        insert_download(task: DownloadTask) -> Result<(), RustError>;
+        update_download_progress(id: string, progress: f32, status: DownloadStatus, bytes: i64) -> Result<(), RustError>;
+        complete_download(id: string, local_path: string) -> Result<(), RustError>;
+        delete_download(song_id: string) -> Result<(), RustError>;
+        get_local_audio_path(video_id: string) -> Result<string?, RustError>;
+
+        // Lyrics Cache
+        get_cached_lyrics(song_id: string) -> Result<string?, RustError>;
+        cache_lyrics(song_id: string, lrc_content: string) -> Result<(), RustError>;
+
+        // Equalizer
+        get_eq_presets() -> Result<list<EqualizerPreset>, RustError>;
+        save_eq_preset(preset: EqualizerPreset) -> Result<(), RustError>;
+
+        // Queue (Simple JSON storage)
+        get_queue() -> Result<list<Song>, RustError>;
+        set_queue(songs: list<Song>, start_index: i32) -> Result<(), RustError>;
+    }
+
+    record DatabaseConfig {
+        string db_path;
+    }
+
+    interface DownloadManager {
+        constructor(db: DatabaseManager);
+        start_download(task: DownloadTask) -> Result<(), RustError>;
+        pause_download(id: string) -> Result<(), RustError>;
+        resume_download(id: string) -> Result<(), RustError>;
+        cancel_download(id: string) -> Result<(), RustError>;
+        delete_file(song_id: string) -> Result<(), RustError>;
+        // Progress stream handled via Kotlin Flow callback from Rust callbacks
+        set_progress_callback(callback: DownloadProgressCallback) -> Result<(), RustError>;
+    }
+
+    callback interface DownloadProgressCallback {
+        on_progress(task_id: string, progress: f32, status: DownloadStatus, downloaded: i64, total: i64);
+        on_completed(task_id: string, local_path: string);
+        on_failed(task_id: string, error: string);
+    }
+
+    interface AudioDsp {
+        constructor(sample_rate: i32, channels: i32);
+        // Process interleaved f32 samples in-place
+        process(input: list<f32>) -> list<f32>;
+        set_eq_gains(gains: list<f32>) -> Result<(), RustError>; // Length = num_bands
+        set_speed(speed: f32) -> Result<(), RustError>; // 0.5 - 2.0
+        set_volume_gain(gain_db: f32) -> Result<(), RustError>;
+        get_latency_samples() -> i32;
+    }
+
+    interface LyricsParser {
+        parse_lrc(content: string) -> Result<Lyrics, RustError>;
+        lyrics_to_lrc(lyrics: Lyrics) -> string;
+    }
+
+    // Top-level functions for simple access
+    DatabaseManager new_database_manager(config: DatabaseConfig) -> Result<DatabaseManager, RustError>;
+    AudioDsp new_audio_dsp(sample_rate: i32, channels: i32) -> Result<AudioDsp, RustError>;
+    LyricsParser new_lyrics_parser() -> LyricsParser;
+}

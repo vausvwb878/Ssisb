@@ -1,9 +1,0 @@
-<!-- filepath: app/src/main/res/values/strings.xml -->
-<resources>
-    <string name="app_name">OneMusic</string>
-    <string name="home">Beranda</string>
-    <string name="explore">Jelajahi</string>
-    <string name="search">Cari</string>
-    <string name="library">Library</string>
-    <string name="settings">Pengaturan</string>
-</resources>

@@ -1,0 +1,191 @@
+// filepath: app/build.gradle
+plugins {
+    id "com.android.application"
+    id "org.jetbrains.kotlin.android"
+    id "kotlin-android"
+    id "kotlin-kapt"
+    id "com.google.dagger.hilt"
+    id "org.jetbrains.kotlin.plugin.serialization"
+    id "dev.zacsweers.uniffi"
+    id "kotlin-parcelize"
+}
+
+android {
+    namespace "com.onemusic.app"
+    compileSdk 34
+
+    defaultConfig {
+        applicationId "com.onemusic.app"
+        minSdk 24
+        targetSdk 34
+        versionCode 1
+        versionName "1.0.0"
+        vectorDrawables.useSupportLibrary = true
+
+        // Hilt & UniFFI
+        javaCompileOptions {
+            annotationProcessorOptions {
+                arguments += [
+                    "hilt_included_compile_classpath": "true",
+                    "uniffi_out_dir": "$buildDir/generated/uniffi"
+                ]
+            }
+        }
+
+        ndk {
+            abiFilters 'arm64-v8a', 'armeabi-v7a' // Rust targets
+        }
+    }
+
+    buildFeatures {
+        compose true
+        viewBinding false
+        dataBinding false
+    }
+
+    composeOptions {
+        kotlinCompilerExtensionVersion "1.5.11"
+    }
+
+    packagingOptions {
+        resources {
+            excludes += ["META-INF/*"]
+        }
+        jniLibs {
+            useLegacyPackaging = true
+        }
+    }
+
+    // R8 / ProGuard Optimization
+    buildTypes {
+        release {
+            isMinifyEnabled = true
+            isShrinkResources = true
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+            signingConfig signingConfigs.debug // Replace with release config
+            matchingFallbacks = ['debug']
+        }
+        debug {
+            isMinifyEnabled = false
+            isShrinkResources = false
+            applicationIdSuffix ".debug"
+            versionNameSuffix "-debug"
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+
+    kotlinOptions {
+        jvmTarget = "17"
+    }
+
+    // UniFFI Config
+    uniffi {
+        // Defined in rust/build.gradle.kts logic handled by cargo-ndk externally, 
+        // but plugin needs to know where bindings are generated if using cargo directly.
+        // Here we assume cargo-ndk puts .so in jniLibs and uniffi generates Kotlin in build/generated.
+    }
+}
+
+dependencies {
+    // Core Android & Kotlin
+    implementation "androidx.core:core-ktx:1.12.0"
+    implementation "androidx.lifecycle:lifecycle-runtime-ktx:2.7.0"
+    implementation "androidx.activity:activity-compose:1.8.2"
+    implementation "org.jetbrains.kotlinx:kotlinx-coroutines-android:1.7.3"
+    implementation "org.jetbrains.kotlinx:kotlinx-coroutines-play-services:1.7.3"
+    implementation "org.jetbrains.kotlinx:kotlinx-serialization-json:1.6.3"
+
+    // Compose Material 3
+    def composeBom = platform("androidx.compose:compose-bom:2024.02.00")
+    implementation composeBom
+    implementation "androidx.compose.ui:ui"
+    implementation "androidx.compose.ui:ui-graphics"
+    implementation "androidx.compose.ui:ui-tooling-preview"
+    implementation "androidx.compose.material3:material3"
+    implementation "androidx.compose.material3:material3-window-size-class"
+    implementation "androidx.compose.runtime:runtime-livedata"
+    implementation "androidx.compose.foundation:foundation"
+    implementation "androidx.compose.animation:animation"
+    implementation "androidx.compose.animation:animation-graphics"
+    implementation "androidx.compose.material:material-icons-extended"
+
+    // Dynamic Color / Material You
+    implementation "androidx.compose.material3:material3-adaptive-navigation-suite:1.0.0-alpha01"
+
+    // Hilt DI
+    implementation "com.google.dagger:hilt-android:2.48"
+    kapt "com.google.dagger:hilt-compiler:2.48"
+    implementation "androidx.hilt:hilt-navigation-compose:1.1.0"
+    kapt "androidx.hilt:hilt-compiler:1.1.0"
+
+    // Media3 ExoPlayer & Session
+    def media3Version = "1.3.1"
+    implementation "androidx.media3:media3-exoplayer:$media3Version"
+    implementation "androidx.media3:media3-session:$media3Version"
+    implementation "androidx.media3:media3-ui:$media3Version"
+    implementation "androidx.media3:media3-database:$media3Version"
+    implementation "androidx.media3:media3-common:$media3Version"
+    implementation "com.google.android.exoplayer:exoplayer-dash:$media3Version" // For DASH manifests if needed
+
+    // Coil Image Loading
+    implementation "io.coil-kt:coil-compose:2.5.0"
+    implementation "io.coil-kt:coil-network-okhttp:2.5.0"
+
+    // OkHttp / Serialization for InnerTubeX
+    implementation "com.squareup.okhttp3:okhttp:4.12.0"
+    implementation "com.squareup.okhttp3:logging-interceptor:4.12.0"
+
+    // InnerTubeX (JitPack)
+    implementation "com.github.MetrolistGroup.innertubex:innertubex:v0.11.9"
+
+    // Room (for local metadata cache if not using Rust DB exclusively)
+    implementation "androidx.room:room-runtime:2.6.1"
+    implementation "androidx.room:room-ktx:2.6.1"
+    kapt "androidx.room:room-compiler:2.6.1"
+
+    // DataStore Preferences (Settings)
+    implementation "androidx.datastore:datastore-preferences:1.0.0"
+    implementation "androidx.datastore:datastore-preferences-rxjava3:1.0.0" // For Flow interop
+
+    // Security Crypto (Encrypted Session Storage)
+    implementation "androidx.security:security-crypto:1.1.0-alpha06"
+
+    // Biometric (Optional Auth)
+    implementation "androidx.biometric:biometric:1.1.0"
+
+    // WorkManager (Background Downloads)
+    implementation "androidx.work:work-runtime-ktx:2.9.0"
+
+    // Testing
+    testImplementation "junit:junit:4.13.2"
+    androidTestImplementation "androidx.test.ext:junit:1.1.5"
+    androidTestImplementation "androidx.test.espresso:espresso-core:3.5.1"
+    androidTestImplementation "androidx.compose.ui:ui-test-junit4"
+    debugImplementation "androidx.compose.ui:ui-tooling"
+    debugImplementation "androidx.compose.ui:ui-test-manifest"
+}
+
+// UniFFI: Link Rust JNI Libs
+tasks.withType(com.android.build.gradle.tasks.MergeNativeLibs).configureEach {
+    // Ensure rust libs are picked up from rust/build/outputs or jniLibs
+    doLast {
+        def rustLibsDir = file("../rust/target/jniLibs")
+        if (rustLibsDir.exists()) {
+            from rustLibsDir
+        }
+    }
+}
+
+// Generate Uniffi Bindings Task (Runs after Rust build)
+tasks.register("generateUniffiBindings", Exec) {
+    group = "uniffi"
+    description = "Generates Kotlin bindings from Rust UDL"
+    // Assumes uniffi-bindgen is installed via cargo install uniffi_bindgen
+    // Or use the gradle plugin's internal mechanism if configured via uniffi { ... }
+    // For simplicity, we rely on the plugin 'dev.zacsweers.uniffi' which expects a UDL file in src/main/uniffi
+    // We will place UDL in app/src/main/uniffi/onemusic.udl
+}

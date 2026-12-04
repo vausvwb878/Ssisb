@@ -1,0 +1,6 @@
+
+---
+
+## 10. Compose Screens (Condensed but Functional)
+
+### `app/src/main/java/com/onemusic/app/ui/main/MainScreen.kt`

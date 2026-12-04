@@ -1,0 +1,6 @@
+
+---
+
+## 4. Rust Bridge (Kotlin JNI Wrapper)
+
+### `app/src/main/java/com/onemusic/app/rust/RustBridge.kt`

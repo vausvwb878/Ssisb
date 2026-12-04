@@ -1,1 +1,6 @@
 
+---
+
+## 2. Android Manifest & Resources
+
+### `app/src/main/AndroidManifest.xml`

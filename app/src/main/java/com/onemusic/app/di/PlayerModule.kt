@@ -1,15 +1,16 @@
+// filepath: app/src/main/java/com/onemusic/app/di/PlayerModule.kt
 package com.onemusic.app.di
 
-import com.onemusic.app.player.AudioExtractor
-import com.onemusic.app.player.DownloadManager
-import com.onemusic.app.player.EqualizerManager
-import com.onemusic.app.player.LyricsManager
-import com.onemusic.app.player.PlayerManager
-import com.onemusic.app.player.SleepTimer
+import android.content.Context
+import androidx.media3.exoplayer.ExoPlayer
+import androidx.media3.exoplayer.DefaultRenderersFactory
+import androidx.media3.exoplayer.source.DefaultMediaSourceFactory
+import androidx.media3.common.util.UnstableApi
+import com.google.dagger.hilt.InstallIn
+import com.google.dagger.hilt.components.SingletonComponent
 import dagger.Module
 import dagger.Provides
-import dagger.hilt.InstallIn
-import dagger.hilt.components.SingletonComponent
+import dagger.hilt.android.qualifiers.ApplicationContext
 import javax.inject.Singleton
 
 @Module
@@ -18,49 +19,16 @@ object PlayerModule {
 
     @Provides
     @Singleton
-    fun provideAudioExtractor(): AudioExtractor {
-        return AudioExtractor()
-    }
+    @UnstableApi
+    fun provideExoPlayer(@ApplicationContext context: Context): ExoPlayer {
+        val renderersFactory = DefaultRenderersFactory(context)
+            .setExtensionRendererMode(DefaultRenderersFactory.EXTENSION_RENDERER_MODE_PREFER)
+        
+        val mediaSourceFactory = DefaultMediaSourceFactory(renderersFactory)
+            .setAdsMediaSourceFactory(null) // No ads
 
-    @Provides
-    @Singleton
-    fun provideLyricsManager(): LyricsManager {
-        return LyricsManager()
-    }
-
-    @Provides
-    @Singleton
-    fun provideEqualizerManager(): EqualizerManager {
-        return EqualizerManager()
-    }
-
-    @Provides
-    @Singleton
-    fun provideSleepTimer(): SleepTimer {
-        return SleepTimer()
-    }
-
-    @Provides
-    @Singleton
-    fun provideDownloadManager(): DownloadManager {
-        return DownloadManager()
-    }
-
-    @Provides
-    @Singleton
-    fun providePlayerManager(
-        audioExtractor: AudioExtractor,
-        lyricsManager: LyricsManager,
-        equalizerManager: EqualizerManager,
-        sleepTimer: SleepTimer,
-        downloadManager: DownloadManager
-    ): PlayerManager {
-        return PlayerManager(
-            audioExtractor,
-            lyricsManager,
-            equalizerManager,
-            sleepTimer,
-            downloadManager
-        )
+        return ExoPlayer.Builder(context, renderersFactory)
+            .setMediaSourceFactory(mediaSourceFactory)
+            .build()
     }
 }

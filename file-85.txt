@@ -1,0 +1,6 @@
+
+---
+
+## 9. Rust Module (JNI/UniFFI) - Core Logic
+
+### `rust/Cargo.toml`

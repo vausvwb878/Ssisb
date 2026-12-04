@@ -1,18 +1,17 @@
+// filepath: app/src/main/java/com/onemusic/app/di/NetworkModule.kt
 package com.onemusic.app.di
 
-import com.onemusic.app.data.remote.InnerTubeClient
-import com.squareup.okhttp3.OkHttpClient
+import com.onemusic.app.data.source.remote.TokenProvider
+import com.onemusic.app.data.source.remote.TokenProviderImpl
+import com.onemusic.app.data.source.remote.InnerTubeLogger
+import com.onemusic.app.data.source.remote.InnerTubeLoggerImpl
+import com.onemusic.app.data.source.remote.ClientFallbackStrategy
+import com.onemusic.app.data.source.remote.ClientFallbackStrategyImpl
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
 import dagger.hilt.components.SingletonComponent
 import javax.inject.Singleton
-import kotlin.coroutines.CoroutineContext
-import kotlinx.coroutines.CoroutineExceptionHandler
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.SupervisorJob
-import kotlinx.coroutines.newSingleThreadContext
 
 @Module
 @InstallIn(SingletonComponent::class)
@@ -20,28 +19,13 @@ object NetworkModule {
 
     @Provides
     @Singleton
-    fun provideOkHttpClient(): OkHttpClient {
-        return OkHttpClient.Builder()
-            .connectTimeout(30_000, java.util.concurrent.TimeUnit.MILLISECONDS)
-            .readTimeout(30_000, java.util.concurrent.TimeUnit.MILLISECONDS)
-            .writeTimeout(30_000, java.util.concurrent.TimeUnit.MILLISECONDS)
-            .build()
-    }
+    fun provideTokenProvider(): TokenProvider = TokenProviderImpl()
 
     @Provides
     @Singleton
-    fun provideDispatcher(): CoroutineContext {
-        val io = Dispatchers.IO
-        val handler = CoroutineExceptionHandler { _, exception ->
-            // Never log session or stream URLs here
-            exception.printStackTrace()
-        }
-        return SupervisorJob() + io + handler
-    }
+    fun provideLogger(): InnerTubeLogger = InnerTubeLoggerImpl()
 
     @Provides
     @Singleton
-    fun provideInnerTubeClient(okHttp: OkHttpClient): InnerTubeClient {
-        return InnerTubeClient(okHttp)
-    }
+    fun provideFallbackStrategy(): ClientFallbackStrategy = ClientFallbackStrategyImpl()
 }

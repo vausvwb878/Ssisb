@@ -1,6 +1,0 @@
-<!-- filepath: app/src/main/res/values/themes.xml -->
-<resources xmlns:tools="http://schemas.android.com/tools">
-    <style name="Theme.OneMusic" parent="android:Theme.Material.Light.NoActionBar">
-        <item name="android:windowBackground">@android:color/white</item>
-    </style>
-</resources>

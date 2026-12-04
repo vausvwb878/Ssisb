@@ -1,0 +1,6 @@
+
+---
+
+## 8. Theme & Color (Material You Dynamic)
+
+### `app/src/main/java/com/onemusic/app/ui/theme/Theme.kt`

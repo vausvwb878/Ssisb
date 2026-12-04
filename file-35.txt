@@ -1,0 +1,6 @@
+
+---
+
+## 9. ViewModels
+
+### `app/src/main/java/com/onemusic/app/ui/main/MainViewModel.kt`

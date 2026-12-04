@@ -1,6 +1,8 @@
+// filepath: app/src/main/java/com/onemusic/app/di/DatabaseModule.kt
 package com.onemusic.app.di
 
-import com.onemusic.app.data.local.RustDatabase
+import android.content.Context
+import com.onemusic.app.core.rust.RustBridge
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -10,9 +12,10 @@ import javax.inject.Singleton
 @Module
 @InstallIn(SingletonComponent::class)
 object DatabaseModule {
+
     @Provides
     @Singleton
-    fun provideRustDatabase(context: android.content.Context): RustDatabase {
-        return RustDatabase(context)
+    fun provideRustBridge(@Suppress("UNUSED_PARAMETER") context: Context): RustBridge {
+        return RustBridge.apply { initialize(context) }
     }
 }

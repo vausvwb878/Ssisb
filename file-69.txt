@@ -1,0 +1,6 @@
+
+---
+
+## 3. Application Class & Hilt Entry
+
+### `app/src/main/java/com/onemusic/app/OneMusicApplication.kt`

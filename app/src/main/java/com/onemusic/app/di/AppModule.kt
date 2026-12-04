@@ -1,20 +1,33 @@
+// filepath: app/src/main/java/com/onemusic/app/di/AppModule.kt
 package com.onemusic.app.di
 
 import android.content.Context
-import androidx.security.crypto.EncryptedSharedPreferences
-import androidx.security.crypto.MasterKeys
-import com.onemusic.app.data.local.RustDatabase
-import com.onemusic.app.data.remote.InnerTubeClient
-import com.onemusic.app.domain.repository.MusicRepository
-import com.onemusic.app.domain.repository.MusicRepositoryImpl
-import com.onemusic.app.domain.repository.PlaylistRepository
-import com.onemusic.app.domain.repository.PlaylistRepositoryImpl
+import com.google.android.exoplayer2.DefaultLoadControl
+import com.google.android.exoplayer2.DefaultRenderersFactory
+import com.google.android.exoplayer2.ExoPlayer
+import com.google.android.exoplayer2.trackselection.DefaultTrackSelector
+import com.onemusic.app.data.local.DatabaseManager
+import com.onemusic.app.data.local.PreferencesManager
+import com.onemusic.app.data.repository.MusicRepository
+import com.onemusic.app.data.repository.MusicRepositoryImpl
+import com.onemusic.app.data.source.local.LocalDataSource
+import com.onemusic.app.data.source.local.LocalDataSourceImpl
+import com.onemusic.app.data.source.remote.InnerTubeClient
+import com.onemusic.app.data.source.remote.InnerTubeClientImpl
+import com.onemusic.app.data.source.remote.YtMusicApi
+import com.onemusic.app.player.EqualizerController
+import com.onemusic.app.player.EqualizerControllerImpl
+import com.onemusic.app.player.PlayerService
+import com.onemusic.app.rust.RustBridge
+import com.onemusic.app.rust.RustBridgeImpl
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
-import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
 import javax.inject.Singleton
+import okhttp3.OkHttpClient
+import okhttp3.logging.HttpLoggingInterceptor
+import java.util.concurrent.TimeUnit
 
 @Module
 @InstallIn(SingletonComponent::class)
@@ -22,42 +35,67 @@ object AppModule {
 
     @Provides
     @Singleton
-    fun provideContext(@ApplicationContext context: Context): Context = context
-
-    @Provides
-    @Singleton
-    fun provideEncryptedPrefs(@ApplicationContext context: Context): androidx.security.crypto.EncryptedSharedPreferences {
-        val masterKeyAlias = MasterKeys.getOrCreate(MasterKeys.AES256_GCM_SPEC)
-        return EncryptedSharedPreferences.create(
-            "onemusic_secure_prefs",
-            masterKeyAlias,
-            context,
-            EncryptedSharedPreferences.PrefKeyEncryptionScheme.AES256_SIV,
-            EncryptedSharedPreferences.PrefValueEncryptionScheme.AES256_GCM
-        )
+    fun provideOkHttpClient(): OkHttpClient {
+        val logging = HttpLoggingInterceptor().apply { level = HttpLoggingInterceptor.Level.BASIC }
+        return OkHttpClient.Builder()
+            .addInterceptor(logging)
+            .connectTimeout(30, TimeUnit.SECONDS)
+            .readTimeout(30, TimeUnit.SECONDS)
+            .writeTimeout(30, TimeUnit.SECONDS)
+            .build()
     }
 
     @Provides
     @Singleton
-    fun provideRustDatabase(@ApplicationContext context: Context): RustDatabase {
-        return RustDatabase(context)
+    fun provideYtMusicApi(client: OkHttpClient): YtMusicApi {
+        // InnerTubeX setup
+        return InnerTubeClientImpl(client)
     }
+
+    @Provides
+    @Singleton
+    fun provideInnerTubeClient(api: YtMusicApi): InnerTubeClient = api
+
+    @Provides
+    @Singleton
+    fun provideRustBridge(context: Context): RustBridge {
+        return RustBridgeImpl(context)
+    }
+
+    @Provides
+    @Singleton
+    fun provideLocalDataSource(rustBridge: RustBridge): LocalDataSource = LocalDataSourceImpl(rustBridge)
+
+    @Provides
+    @Singleton
+    fun providePreferencesManager(context: Context): PreferencesManager = PreferencesManager(context)
+
+    @Provides
+    @Singleton
+    fun provideDatabaseManager(rustBridge: RustBridge): DatabaseManager = DatabaseManager(rustBridge)
+
+    @Provides
+    @Singleton
+    fun provideEqualizerController(): EqualizerController = EqualizerControllerImpl()
 
     @Provides
     @Singleton
     fun provideMusicRepository(
-        innerTube: InnerTubeClient,
-        rustDb: RustDatabase,
-        prefs: androidx.security.crypto.EncryptedSharedPreferences
-    ): MusicRepository {
-        return MusicRepositoryImpl(innerTube, rustDb, prefs)
-    }
+        remote: InnerTubeClient,
+        local: LocalDataSource,
+        prefs: PreferencesManager,
+        db: DatabaseManager,
+        eq: EqualizerController
+    ): MusicRepository = MusicRepositoryImpl(remote, local, prefs, db, eq)
 
+    // ExoPlayer instance for MediaController/Service communication if needed globally, 
+    // but usually created inside PlayerService.
     @Provides
     @Singleton
-    fun providePlaylistRepository(
-        rustDb: RustDatabase
-    ): PlaylistRepository {
-        return PlaylistRepositoryImpl(rustDb)
+    fun provideExoPlayer(context: Context): ExoPlayer {
+        return ExoPlayer.Builder(context, DefaultRenderersFactory(context))
+            .setTrackSelector(DefaultTrackSelector(context))
+            .setLoadControl(DefaultLoadControl.Builder().setBufferDurationsMs(30000, 100000, 2000, 2000).createDefaultLoadControl())
+            .build()
     }
 }

@@ -1,0 +1,6 @@
+
+---
+
+## 8. Compose UI: Theme & Core Components
+
+### `app/src/main/java/com/onemusic/app/ui/theme/Theme.kt`

@@ -1,0 +1,6 @@
+
+---
+
+## 6. UI Screens (Compose) - Functional Skeletons
+
+### `app/src/main/java/com/onemusic/app/ui/home/HomeScreen.kt`

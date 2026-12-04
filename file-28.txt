@@ -1,0 +1,6 @@
+
+---
+
+## 6. Hilt Application & Entry Points
+
+### `app/src/main/java/com/onemusic/app/OneMusicApp.kt`
